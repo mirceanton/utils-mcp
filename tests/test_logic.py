@@ -1,4 +1,5 @@
-from datetime import UTC, date
+import random
+from datetime import UTC, date, timedelta
 
 import pytest
 
@@ -50,11 +51,35 @@ def test_date_diff_signs():
     assert date_diff(date(2026, 1, 9), date(2026, 1, 5))["business_days"] == -4
 
 
+def test_date_diff_business_days_matches_loop_and_scales_to_extremes():
+    rng = random.Random(20261209)
+    base = date(2026, 1, 1).toordinal()
+    for _ in range(100):
+        start = date.fromordinal(base + rng.randrange(3650))
+        end = date.fromordinal(base + rng.randrange(3650))
+        delta = (end - start).days
+        step = 1 if delta >= 0 else -1
+        loop_business = (
+            sum(1 for offset in range(abs(delta)) if (start + timedelta(days=step * offset)).weekday() < 5)
+            * step
+        )
+        assert date_diff(start, end)["business_days"] == loop_business
+
+    extreme = date_diff(date.min, date.max)
+    assert extreme["days"] == 3_652_058
+    assert extreme["business_days"] == 2_608_614
+
+
 def test_decimal_calculation():
     assert calculate("0.1+0.2") == "0.3"
     assert calculate("sum(12.50, 7.25, -3.10)") == "16.65"
     assert calculate("round(2.675, 2)") == "2.68"
     assert calculate("1E+2") == "100"
+    assert calculate("10**50") == "1" + "0" * 50
+    assert calculate("10**100") == "1E+100"
+    assert calculate("1e999999") == "1E+999999"
+    assert calculate("1e-999999") == "1E-999999"
+    assert len(calculate("((9**100)**100)**100")) < 100
 
 
 @pytest.mark.parametrize(

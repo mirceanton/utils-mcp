@@ -106,8 +106,12 @@ def date_add(value: date, days: int = 0, weeks: int = 0, months: int = 0, years:
 
 def date_diff(start: date, end: date) -> dict[str, object]:
     delta = (end - start).days
-    interval_start = start if delta >= 0 else end
-    business = sum(1 for i in range(abs(delta)) if (interval_start + timedelta(days=i)).weekday() < 5)
+    span = abs(delta)
+    weeks, remaining_days = divmod(span, 7)
+    step = 1 if delta >= 0 else -1
+    business = weeks * 5 + sum(
+        1 for offset in range(remaining_days) if (start.weekday() + step * offset) % 7 < 5
+    )
     if delta < 0:
         business = -business
     return {"days": delta, "weeks": round(delta / 7, 2), "business_days": business}
