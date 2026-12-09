@@ -156,7 +156,9 @@ def create_server(settings: Settings, clock=None) -> MCPServer:
         description=(
             "Evaluate safe exact decimal arithmetic. Supports + - * / // %, unary signs, "
             "integer powers |e|<=100, round (ROUND_HALF_EVEN), abs, min, max, sum. "
-            "No names or other Python syntax."
+            "No names or other Python syntax. Results use plain decimal notation when the "
+            "adjusted exponent is between -50 and 50 (or for zero), and scientific notation "
+            "outside that range to keep results compact."
         ),
         annotations=annotation,
         structured_output=True,

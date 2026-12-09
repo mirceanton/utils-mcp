@@ -182,7 +182,10 @@ def calculate(expression: str) -> str:
             ctx.prec = 50
             result = visit(tree.body)
             normalized = result.normalize()
-            rendered = format(normalized, "f")
+            if normalized.is_zero() or -50 <= normalized.adjusted() <= 50:
+                rendered = format(normalized, "f")
+            else:
+                rendered = format(normalized, "E")
             if "." in rendered:
                 rendered = rendered.rstrip("0").rstrip(".")
             return rendered or "0"
