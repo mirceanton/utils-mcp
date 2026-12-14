@@ -12,7 +12,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
-FROM python:3.15-slim-bookworm AS runtime
+FROM python:3.13-slim-bookworm AS runtime
 
 LABEL org.opencontainers.image.title="utils-mcp" \
       org.opencontainers.image.description="MCP server for reliable dates and exact decimal arithmetic" \
@@ -24,6 +24,9 @@ WORKDIR /app
 
 COPY --from=builder --chown=1000:1000 /app/.venv /app/.venv
 USER 1000:1000
+
+# Verify the runtime interpreter can load the installed application and dependencies.
+RUN python -c "import utils_mcp.server"
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
